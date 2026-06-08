@@ -1,94 +1,139 @@
-# 🔒 Hybrid Spam Email Classifier
+# Hybrid Spam Email Classifier
 
-A friendly web interface for detecting spam emails using a hybrid machine learning model.
+A Flask web application for classifying email text as spam or legitimate mail using a trained hybrid machine learning model. The project combines Bag of Words and TF-IDF features, then serves predictions from a saved soft-voting ensemble model.
 
-## 🌟 Features
+## Features
 
-- **AI-Powered Detection**: Uses a Voting Ensemble model with 98.56% accuracy
-- **Hybrid Feature Extraction**: Combines Bag of Words and TF-IDF features
-- **Real-time Analysis**: Instant predictions with confidence scores
-- **User-friendly Interface**: Beautiful, responsive web design
-- **Sample Emails**: Test with pre-loaded spam/ham examples
+- Local web interface for pasting email content and viewing results
+- `/predict` JSON API endpoint for programmatic spam checks
+- Confidence, spam probability, and ham probability returned for each prediction
+- Sample spam and ham messages built into the UI
+- Training script that compares multiple classifiers and saves the best model
+- Model performance visualization in `hybrid_model_results.png`
 
-## 📊 Model Performance
+## Model Performance
+
+The saved model is documented as a soft voting ensemble with the following scores:
 
 | Metric | Score |
-|--------|-------|
+| --- | ---: |
 | Accuracy | 98.56% |
 | Precision | 98.83% |
 | Recall | 90.37% |
 | F1 Score | 94.41% |
 
-## 🚀 Quick Start
+## Project Structure
 
-### 1. Install Dependencies
+```text
+Project1/
+├── app.py                         # Flask app and prediction API
+├── hybrid_spam_classifier.py      # Training and model comparison script
+├── best_hybrid_model.pkl          # Saved model and vectorizers used by app.py
+├── spam.csv.xls                   # Email dataset
+├── hybrid_model_results.png       # Model evaluation charts
+├── requirements.txt               # Python dependencies
+├── templates/
+│   ├── index.html                 # Main web interface
+│   └── about.html                 # Standalone project information page
+├── test_app.py                    # Flask import and endpoint smoke test
+├── test_fix.py                    # Local prediction smoke test
+├── test_diagnostic.py             # Detailed model diagnostic script
+└── test_prediction.py             # Model loading check
+```
+
+## Requirements
+
+- Python 3.10 or newer recommended
+- A local copy of `best_hybrid_model.pkl`
+- NLTK data packages downloaded at runtime by `app.py` and the test scripts
+
+Install the Python dependencies:
 
 ```bash
-cd /Users/lychungheang/Downloads/Project1
 pip install -r requirements.txt
 ```
 
-### 2. Run the Web App
+## Run the Web App
+
+From the project root:
 
 ```bash
 python3 app.py
 ```
 
-### 3. Open in Browser
+Open the app at:
 
-Navigate to: `http://localhost:5000`
-
-## 📁 Project Structure
-
-```
-Project1/
-├── app.py                      # Flask web application
-├── hybrid_spam_classifier.py   # Model training script
-├── best_hybrid_model.pkl       # Trained model (auto-generated)
-├── requirements.txt            # Python dependencies
-├── templates/
-│   └── index.html             # Web interface
-├── spam.csv.xls               # Dataset
-└── hybrid_model_results.png   # Performance visualization
+```text
+http://127.0.0.1:5500
 ```
 
-## 🎮 How to Use
+The app loads `best_hybrid_model.pkl` from the same directory as `app.py`, so keep the model file in the project root.
 
-1. **Paste an email** in the text box
-2. Click **"Analyze Email"** to check if it's spam
-3. Or click **"Load Spam Sample"** / **"Load Ham Sample"** for examples
-4. View the result with confidence scores
+## API Usage
 
-## 🤖 Model Details
+Health check:
 
-- **Best Model**: Voting Ensemble (Soft)
-- **Base Classifiers**: Multinomial NB, Logistic Regression, Random Forest, SVM
-- **Features**: 10,000 hybrid features (5,000 BOW + 5,000 TF-IDF)
-- **Preprocessing**: Lowercasing, stemming, stopword removal
+```bash
+curl http://127.0.0.1:5500/health
+```
 
-## 📈 Models Evaluated
+Classify an email:
 
-1. Voting Ensemble (Soft) - 98.56% 🏆
-2. Bernoulli Naive Bayes - 98.48%
-3. MLP Classifier - 98.41%
-4. Stacking Ensemble - 98.41%
-5. Voting Ensemble (Hard) - 98.19%
-6. Logistic Regression - 97.91%
-7. SVM - 97.62%
-8. Random Forest - 97.40%
+```bash
+curl -X POST http://127.0.0.1:5500/predict \
+  -H "Content-Type: application/json" \
+  -d '{"email":"Congratulations! You won a free prize. Click now!"}'
+```
 
-## 🔧 Technologies Used
+Example response:
 
-- **Backend**: Flask
-- **ML**: Scikit-learn, NLTK, NumPy, Pandas
-- **Frontend**: HTML5, CSS3, JavaScript
-- **Visualization**: Matplotlib, Seaborn
+```json
+{
+  "prediction": "SPAM",
+  "confidence": 99.1,
+  "spam_probability": 99.1,
+  "ham_probability": 0.9
+}
+```
 
-## 📝 License
+## Training Workflow
 
-This project is for educational purposes.
+`hybrid_spam_classifier.py` loads the email dataset, preprocesses text with NLTK, builds Bag of Words and TF-IDF features, evaluates several classifiers, trains ensemble models, writes `hybrid_model_results.png`, and saves the best model as `best_hybrid_model.pkl`.
 
-## 👨‍💻 Author
+Models evaluated include:
 
-Spam Email Classifier Project
+- Multinomial Naive Bayes
+- Bernoulli Naive Bayes
+- Logistic Regression
+- Random Forest
+- Support Vector Machine
+- MLP Classifier
+- Gradient Boosting
+- AdaBoost
+- Soft Voting Ensemble
+- Hard Voting Ensemble
+- Stacking Ensemble
 
+Note: the current training script still contains absolute paths from the original development machine. Before retraining on another machine, update the dataset, image output, and model output paths to use this project directory.
+
+## Testing
+
+Run the available smoke tests from the project root:
+
+```bash
+python3 test_fix.py
+python3 test_app.py
+```
+
+Some older diagnostic scripts also contain absolute paths from the original development machine. If they fail to find the model, update their `BASE_DIR` values or use `test_fix.py`, which already resolves paths relative to the script location.
+
+## Implementation Notes
+
+- Text preprocessing lowercases input, removes non-letter characters, removes English stopwords, and applies Porter stemming.
+- Feature extraction uses 5,000 Bag of Words features plus 5,000 TF-IDF features.
+- Empty or fully filtered input returns a neutral `HAM` prediction with 50/50 probabilities.
+- The Flask server binds to `127.0.0.1` on port `5500` in debug mode.
+
+## License
+
+This project is for educational and research use.
