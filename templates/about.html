@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Spam Email Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50px;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .section p {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .stats-table th, .stats-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stats-table th {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .main-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📖 About This Project</h1>
+            <p>Learn more about our Hybrid Spam Email Classifier</p>
+        </header>
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+        <div class="main-card">
+            <div class="section">
+                <h2>🎯 What is Spam Detection?</h2>
+                <p>
+                    Spam emails are unsolicited messages sent in bulk to a large number of recipients. 
+                    They often contain fraudulent offers, phishing attempts, or malicious links. 
+                    Our AI-powered classifier uses machine learning to automatically detect and filter 
+                    these unwanted emails with high accuracy.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>🧠 How Our Model Works</h2>
+                <p>
+                    We use a <span class="highlight">Hybrid Machine Learning approach</span> that combines 
+                    multiple techniques for optimal performance:
+                </p>
+                <ul style="margin-left: 20px; margin-top: 15px; color: #555; line-height: 2;">
+                    <li><strong>Bag of Words (BOW)</strong> - Counts word frequencies</li>
+                    <li><strong>TF-IDF</strong> - Weighs words by their importance</li>
+                    <li><strong>Voting Ensemble</strong> - Combines multiple classifiers for better accuracy</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>📊 Model Performance</h2>
+                <table class="stats-table">
+                    <tr>
+                        <th>Metric</th>
+                        <th>Score</th>
+                    </tr>
+                    <tr>
+                        <td>Accuracy</td>
+                        <td><strong>98.56%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Precision</td>
+                        <td><strong>98.83%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Recall</td>
+                        <td><strong>90.37%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>F1 Score</td>
+                        <td><strong>94.41%</strong></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>🤖 Base Classifiers Used</h2>
+                <p>Our Voting Ensemble combines the following classifiers:</p>
+                <ul style="margin-left: 20px; margin-top: 15px; color: #555; line-height: 2;">
+                    <li>Multinomial Naive Bayes</li>
+                    <li>Logistic Regression</li>
+                    <li>Random Forest</li>
+                    <li>Support Vector Machine (SVM)</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>🔧 Technologies Used</h2>
+                <ul style="margin-left: 20px; color: #555; line-height: 2;">
+                    <li><strong>Backend:</strong> Flask</li>
+                    <li><strong>Machine Learning:</strong> Scikit-learn, NLTK, NumPy, Pandas</li>
+                    <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
+                    <li><strong>Data Processing:</strong> SciPy (for sparse matrix operations)</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>📝 Dataset Information</h2>
+                <p>
+                    The model was trained on a dataset containing <span class="highlight">5,537 emails</span> 
+                    with <span class="highlight">4,790 legitimate (ham)</span> and <span class="highlight">7,482 spam</span> samples.
+                </p>
+            </div>
+        </div>
+
+        <footer>
+            <p>🤖 Hybrid Spam Email Classifier | Powered by Machine Learning</p>
+        </footer>
+    </div>
+</body>
+</html>
+

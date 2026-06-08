@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spam Email Detector - AI Powered Classification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px 30px;
+            color: white;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .card-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-clear {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-sample {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .result-card.spam {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+
+        .result-card.ham {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44bd32 100%);
+            color: white;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .result-label {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-confidence {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+        }
+
+        .progress-bar-wrapper {
+            background: rgba(255,255,255,0.3);
+            border-radius: 50px;
+            height: 30px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 50px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar.ham-bar {
+            background: linear-gradient(90deg, #44bd32, #4ecdc4);
+        }
+
+        .progress-bar.spam-bar {
+            background: linear-gradient(90deg, #ee5a24, #ff6b6b);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .features-section {
+            background: #f8f9fa;
+            padding: 30px;
+            margin-top: 30px;
+            border-radius: 15px;
+        }
+
+        .features-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .feature-desc {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            opacity: 0.8;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .quick-tips {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .quick-tips h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .quick-tips ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .quick-tips li {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Spam Email Detector</h1>
+            <p>AI-Powered Classification using Hybrid Machine Learning</p>
+        </header>
+
+        <div class="main-card">
+            <div class="card-header">
+                <h2>📧 Test Your Email</h2>
+                <p>Paste any email text below to check if it's spam or legitimate</p>
+            </div>
+
+            <div class="card-body">
+                <textarea id="emailInput" placeholder="Paste your email content here...
+
+Example: 
+Congratulations! You've won a free iPhone! Click here to claim your prize now!"></textarea>
+
+                <div class="btn-container">
+                    <button class="btn btn-primary" onclick="analyzeEmail()">🔍 Analyze Email</button>
+                    <button class="btn btn-sample" onclick="loadSample('spam')">📩 Load Spam Sample</button>
+                    <button class="btn btn-sample" onclick="loadSample('ham')">✉️ Load Ham Sample</button>
+                    <button class="btn btn-clear" onclick="clearText()">🗑️ Clear</button>
+                </div>
+
+                <div class="quick-tips">
+                    <h4>💡 Quick Tips</h4>
+                    <ul>
+                        <li>Spam emails often contain: "Free", "Winner", "Urgent", "Click here", "Limited time"</li>
+                        <li>Legitimate emails are usually personal and relevant to you</li>
+                    </ul>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing email with AI...</p>
+                </div>
+
+                <div class="result-section" id="resultSection">
+                    <div class="result-card" id="resultCard">
+                        <div class="result-icon" id="resultIcon">⚠️</div>
+                        <div class="result-label" id="resultLabel">SPAM DETECTED</div>
+                        <div class="result-confidence" id="resultConfidence">Confidence: 95.2%</div>
+
+                        <div class="progress-container">
+                            <p style="margin-bottom: 8px;">Ham Probability</p>
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar ham-bar" id="hamBar" style="width: 20%;">20%</div>
+                            </div>
+                            <p style="margin-bottom: 8px;">Spam Probability</p>
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar spam-bar" id="spamBar" style="width: 80%;">80%</div>
+                            </div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value" id="hamProb">15%</div>
+                                <div class="stat-label">Ham Score</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="spamProb">85%</div>
+                                <div class="stat-label">Spam Score</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="confidenceVal">85%</div>
+                                <div class="stat-label">Confidence</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features-section">
+            <h3>🚀 Model Capabilities</h3>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-title">98.56% Accuracy</div>
+                    <div class="feature-desc">Voting Ensemble with combined BOW + TF-IDF features</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🧠</div>
+                    <div class="feature-title">11 Models Evaluated</div>
+                    <div class="feature-desc">Including MLP, Naive Bayes, SVM, and Ensemble methods</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Real-time Analysis</div>
+                    <div class="feature-desc">Instant predictions with high confidence scores</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-title">Safe & Private</div>
+                    <div class="feature-desc">All processing done locally, no data sent externally</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>🤖 Hybrid Spam Email Classifier | Powered by Machine Learning</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">Trained on 5,537 emails | 7,482 spam | 4,790 ham</p>
+        </footer>
+    </div>
+
+    <script>
+        const sampleEmails = {
+            spam: [
+                "🎉 CONGRATULATIONS! You've been selected as our lucky winner of $1,000,000! Click here NOW to claim your prize before it expires! Limited time offer!",
+                "URGENT: Your account has been compromised! Click the link below to verify your identity immediately or your account will be suspended!",
+                "You have won a FREE iPhone 15! Complete this short survey to claim your prize now! No purchase necessary!",
+                "Hot single people in your area want to meet you! Click here to see who likes you! Don't miss out!"
+            ],
+            ham: [
+                "Hey! Are we still on for lunch tomorrow? Let me know what time works best for you.",
+                "Thanks for your order #12345. Your package will be delivered in 2-3 business days. Track it here: tracking.example.com",
+                "Hi Mom, just wanted to let you know I arrived safely. Love you! Call you later tonight.",
+                "Meeting rescheduled to 3 PM. Please update your calendars. See you in the conference room."
+            ]
+        };
+
+        function loadSample(type) {
+            const samples = sampleEmails[type];
+            const randomSample = samples[Math.floor(Math.random() * samples.length)];
+            document.getElementById('emailInput').value = randomSample;
+        }
+
+        function clearText() {
+            document.getElementById('emailInput').value = '';
+            document.getElementById('resultSection').classList.remove('show');
+        }
+
+        async function analyzeEmail() {
+            const emailText = document.getElementById('emailInput').value.trim();
+
+            if (!emailText) {
+                alert('Please enter an email text to analyze');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultSection').classList.remove('show');
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: emailText })
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                // Show result
+                const resultCard = document.getElementById('resultCard');
+                const resultIcon = document.getElementById('resultIcon');
+                const resultLabel = document.getElementById('resultLabel');
+                const resultConfidence = document.getElementById('resultConfidence');
+                const hamBar = document.getElementById('hamBar');
+                const spamBar = document.getElementById('spamBar');
+
+                if (data.prediction === 'SPAM') {
+                    resultCard.className = 'result-card spam';
+                    resultIcon.textContent = '⚠️';
+                    resultLabel.textContent = '🚨 SPAM DETECTED';
+                } else {
+                    resultCard.className = 'result-card ham';
+                    resultIcon.textContent = '✅';
+                    resultLabel.textContent = '✅ LEGITIMATE EMAIL';
+                }
+
+                resultConfidence.textContent = `Confidence: ${data.confidence.toFixed(1)}%`;
+                hamBar.style.width = `${data.ham_probability}%`;
+                hamBar.textContent = `${data.ham_probability.toFixed(1)}%`;
+                spamBar.style.width = `${data.spam_probability}%`;
+                spamBar.textContent = `${data.spam_probability.toFixed(1)}%`;
+
+                document.getElementById('hamProb').textContent = `${data.ham_probability.toFixed(1)}%`;
+                document.getElementById('spamProb').textContent = `${data.spam_probability.toFixed(1)}%`;
+                document.getElementById('confidenceVal').textContent = `${data.confidence.toFixed(1)}%`;
+
+                document.getElementById('resultSection').classList.add('show');
+
+            } catch (error) {
+                document.getElementById('loading').classList.remove('show');
+                alert('An error occurred while analyzing the email. Please try again.');
+                console.error(error);
+            }
+        }
+
+        // Allow Enter key to trigger analysis
+        document.getElementById('emailInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                analyzeEmail();
+            }
+        });
+    </script>
+</body>
+</html>
+
