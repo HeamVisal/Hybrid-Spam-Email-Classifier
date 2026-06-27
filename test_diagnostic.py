@@ -6,7 +6,8 @@ import sys
 import os
 
 # Add the project directory to path
-sys.path.insert(0, '/Users/lychungheang/Documents/Project1')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE_DIR)
 
 try:
     print("=" * 60)
@@ -29,7 +30,6 @@ try:
     print("✓ NLTK data downloaded")
     
     print("\n[3] Loading model...")
-    BASE_DIR = '/Users/lychungheang/Documents/Project1'
     MODEL_PATH = os.path.join(BASE_DIR, 'best_hybrid_model.pkl')
     model_info = joblib.load(MODEL_PATH)
     print(f"✓ Model loaded successfully")

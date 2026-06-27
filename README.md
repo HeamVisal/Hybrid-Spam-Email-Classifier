@@ -5,6 +5,7 @@ A Flask web application for classifying email text as spam or legitimate mail us
 ## Features
 
 - Local web interface for pasting email content and viewing results
+- Static GitHub Pages demo in `docs/index.html`
 - `/predict` JSON API endpoint for programmatic spam checks
 - Confidence, spam probability, and ham probability returned for each prediction
 - Sample spam and ham messages built into the UI
@@ -32,6 +33,10 @@ Project1/
 ├── spam.csv.xls                   # Email dataset
 ├── hybrid_model_results.png       # Model evaluation charts
 ├── requirements.txt               # Python dependencies
+├── Procfile                       # Process command for Python hosts
+├── render.yaml                    # Render deployment config
+├── docs/
+│   └── index.html                 # Static GitHub Pages demo
 ├── templates/
 │   ├── index.html                 # Main web interface
 │   └── about.html                 # Standalone project information page
@@ -45,7 +50,7 @@ Project1/
 
 - Python 3.10 or newer recommended
 - A local copy of `best_hybrid_model.pkl`
-- NLTK data packages downloaded at runtime by `app.py` and the test scripts
+- NLTK data packages available locally or downloadable at runtime by `app.py` and the test scripts
 
 Install the Python dependencies:
 
@@ -68,6 +73,27 @@ http://127.0.0.1:5500
 ```
 
 The app loads `best_hybrid_model.pkl` from the same directory as `app.py`, so keep the model file in the project root.
+
+## Host on GitHub Pages
+
+GitHub Pages can host only static files, so it cannot run `app.py` or load the Python model. This repository includes a browser-only demo at `docs/index.html` for GitHub Pages.
+
+To publish it:
+
+1. Push this project to a GitHub repository.
+2. Open the repository on GitHub.
+3. Go to **Settings** > **Pages**.
+4. Set **Source** to **Deploy from a branch**.
+5. Select your branch, usually `main`, and choose the `/docs` folder.
+6. Save. GitHub will provide a public Pages URL after deployment.
+
+The GitHub Pages version uses lightweight JavaScript scoring for demonstration. For real model-backed predictions, deploy the Flask app with the instructions below.
+
+## Deploy the Full Flask App
+
+This project includes `Procfile` and `render.yaml` for Python web hosting. On Render, create a new Web Service from your GitHub repo. Render can detect `render.yaml`, install `requirements.txt`, and start the app with `gunicorn app:app`.
+
+Make sure `best_hybrid_model.pkl` is committed or otherwise available to the deployment environment.
 
 ## API Usage
 
@@ -114,7 +140,7 @@ Models evaluated include:
 - Hard Voting Ensemble
 - Stacking Ensemble
 
-Note: the current training script still contains absolute paths from the original development machine. Before retraining on another machine, update the dataset, image output, and model output paths to use this project directory.
+Note: the training script now resolves the dataset, image output, and model output paths from the project directory.
 
 ## Testing
 
@@ -125,7 +151,7 @@ python3 test_fix.py
 python3 test_app.py
 ```
 
-Some older diagnostic scripts also contain absolute paths from the original development machine. If they fail to find the model, update their `BASE_DIR` values or use `test_fix.py`, which already resolves paths relative to the script location.
+The test scripts resolve paths relative to the project directory. Install dependencies before running them.
 
 ## Implementation Notes
 

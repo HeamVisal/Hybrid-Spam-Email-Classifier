@@ -10,6 +10,7 @@ import numpy as np
 import re
 import nltk
 import os
+import logging
 from nltk.corpus import stopwords
 from nltk.stem import PorterStemmer
 from nltk.tokenize import word_tokenize
@@ -17,15 +18,27 @@ from scipy.sparse import hstack
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
+logging.basicConfig(level=logging.INFO)
 
 # Get the directory where app.py is located
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, 'best_hybrid_model.pkl')
 
-# Download NLTK data
-nltk.download('punkt', quiet=True)
-nltk.download('stopwords', quiet=True)
-nltk.download('punkt_tab', quiet=True)
+def ensure_nltk_data():
+    """Download required NLTK data only when it is missing."""
+    resources = {
+        'tokenizers/punkt': 'punkt',
+        'corpora/stopwords': 'stopwords',
+        'tokenizers/punkt_tab': 'punkt_tab',
+    }
+    for resource_path, package_name in resources.items():
+        try:
+            nltk.data.find(resource_path)
+        except LookupError:
+            nltk.download(package_name, quiet=True)
+
+
+ensure_nltk_data()
 
 # Load the trained model
 model_info = joblib.load(MODEL_PATH)
@@ -59,14 +72,9 @@ def predict_spam(email_text):
         
         bow = model_info['bow_vectorizer'].transform([processed])
         tfidf = model_info['tfidf_vectorizer'].transform([processed])
-        
-        # Check shapes for debugging
-        print(f"BOW shape: {bow.shape}, TFIDF shape: {tfidf.shape}")
-        
+
         features = hstack([bow, tfidf])
-        
-        print(f"Combined features shape: {features.shape}")
-        
+
         prediction = model_info['model'].predict(features)[0]
         probability = model_info['model'].predict_proba(features)[0]
         
@@ -77,9 +85,7 @@ def predict_spam(email_text):
             'ham_probability': float(probability[0] * 100)
         }
     except Exception as e:
-        print(f"Error in predict_spam: {str(e)}")
-        import traceback
-        print(traceback.format_exc())
+        app.logger.exception("Error in predict_spam")
         raise
 
 @app.route('/')
@@ -113,9 +119,7 @@ def predict():
         result = predict_spam(email_text)
         return jsonify(result)
     except Exception as e:
-        print(f"Error during prediction: {str(e)}")
-        import traceback
-        traceback.print_exc()
+        app.logger.exception("Error during prediction")
         return jsonify({'error': f'Error analyzing email: {str(e)}'}), 500
 
 @app.route('/test', methods=['GET'])
@@ -127,5 +131,7 @@ def test():
     })
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5500, host='127.0.0.1')
+    port = int(os.environ.get('PORT', 5500))
+    debug = os.environ.get('FLASK_DEBUG', '').lower() in {'1', 'true', 'yes'}
+    app.run(debug=debug, port=port, host='0.0.0.0')
 

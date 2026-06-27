@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Test the Flask app"""
 import sys
-sys.path.insert(0, '/Users/lychungheang/Documents/Project1')
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
     from app import app, predict_spam

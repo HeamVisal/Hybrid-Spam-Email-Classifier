@@ -29,7 +29,10 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from scipy.sparse import hstack
 import warnings
+from pathlib import Path
 warnings.filterwarnings('ignore')
+
+BASE_DIR = Path(__file__).resolve().parent
 
 # Download NLTK data
 nltk.download('punkt', quiet=True)
@@ -46,7 +49,7 @@ print("=" * 60)
 print("\n[1] Loading Data...")
 
 # Load data
-data_path = '/Users/lychungheang/Downloads/Project1/spam.csv.xls'
+data_path = BASE_DIR / 'spam.csv.xls'
 df = pd.read_csv(data_path, encoding='latin-1')
 
 # Keep only relevant columns
@@ -348,7 +351,7 @@ ax4.set_title('Top 3 Models - Metrics Radar', fontsize=14, fontweight='bold')
 ax4.legend(loc='lower right', fontsize=9)
 
 plt.tight_layout()
-plt.savefig('/Users/lychungheang/Downloads/Project1/hybrid_model_results.png', dpi=150, bbox_inches='tight')
+plt.savefig(BASE_DIR / 'hybrid_model_results.png', dpi=150, bbox_inches='tight')
 plt.close()
 
 print("  Visualizations saved to: hybrid_model_results.png")
@@ -371,7 +374,7 @@ model_info = {
     'accuracy': best_accuracy
 }
 
-joblib.dump(model_info, '/Users/lychungheang/Downloads/Project1/best_hybrid_model.pkl')
+joblib.dump(model_info, BASE_DIR / 'best_hybrid_model.pkl')
 print(f"  Best model saved: {best_model_name}")
 
 # ============================================================================
